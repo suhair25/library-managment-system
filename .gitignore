@@ -1,0 +1,24 @@
+# Logs
+storage/logs/
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Dependencies
+vendor/
+node_modules/
+mysite/vendor/
+mysite/node_modules/
+
+# Framework/cache/storage artifacts
+mysite/storage/
+mysite/bootstrap/cache/
+mysite/public/build/
+mysite/public/hot
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
