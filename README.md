@@ -109,11 +109,11 @@ http://localhost/esdlms/public/
 
 ### Step 8: Login
 
-| Role      | Username      | Password    |
-|-----------|---------------|-------------|
-| Admin     | `admin`       | `Admin@123` |
-| Librarian | `librarian`   | `Admin@123` |
-| Member    | `john_member` | `Admin@123` |
+| Role      | Username         | Password     |
+|-----------|------------------|--------------|
+| Admin     | `admin`          | `Admin@123`  |
+| Librarian | `librarian`      | `Admin@123`  |
+| Member    | `suhair@gmail.com` | `Suhair@123` |
 
 ---
 

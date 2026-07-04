@@ -49,7 +49,7 @@ class AuthController extends Controller
             return;
         }
 
-        $user = $this->userModel->findByUsername($username);
+        $user = $this->userModel->findByUsernameOrEmail($username);
 
         if (!$user || !$this->userModel->verifyPassword($password, $user['password'])) {
             Flash::error('Invalid username or password.');

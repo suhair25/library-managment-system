@@ -43,10 +43,6 @@
                 </button>
             </form>
 
-            <div class="mt-4 text-center text-muted small">
-                <p class="mb-1">Demo credentials:</p>
-                <p class="mb-0">Admin: <code>admin</code> / <code>Admin@123</code></p>
-            </div>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

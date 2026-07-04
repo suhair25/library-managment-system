@@ -45,6 +45,7 @@ $baseUrl = rtrim($config['BASE_URL'] ?? '', '/');
                     <tr>
                         <th>Member ID</th>
                         <th>Name</th>
+                        <th>Username</th>
                         <th>Email</th>
                         <th>Phone</th>
                         <th>Expiry</th>
@@ -60,6 +61,7 @@ $baseUrl = rtrim($config['BASE_URL'] ?? '', '/');
                     <tr>
                         <td><code><?= htmlspecialchars($m['member_code']) ?></code></td>
                         <td><?= htmlspecialchars($m['full_name']) ?></td>
+                        <td><?= htmlspecialchars($m['username'] ?? '-') ?></td>
                         <td><?= htmlspecialchars($m['email']) ?></td>
                         <td><?= htmlspecialchars($m['phone'] ?? '-') ?></td>
                         <td><?= htmlspecialchars($m['membership_expiry']) ?></td>

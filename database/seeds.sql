@@ -11,14 +11,15 @@ INSERT INTO members (member_code, full_name, email, phone, address, membership_s
 ('MEM-2026-0004', 'Emily Davis', 'emily.d@email.com', '9876543213', '321 Elm St, City', '2025-08-01', '2027-08-01', 'active'),
 ('MEM-2026-0005', 'Robert Wilson', 'robert.w@email.com', '9876543214', '654 Maple Dr, City', '2025-02-14', '2026-02-14', 'suspended');
 
--- Users (password for all: Admin@123)
-SET @pwd = '$2y$10$3nm0Jy42BZ0OtW1SK5vMIO5fyr2XRHBdlCeEQRyMF6LJmdklZvDa6';
+-- Users
+SET @pwd_admin = '$2y$10$3nm0Jy42BZ0OtW1SK5vMIO5fyr2XRHBdlCeEQRyMF6LJmdklZvDa6';
+SET @pwd_member = '$2y$10$zlv68872PLZrlgVIsi5xJutsJ1.1UAAvyeTEVLcsTNdKXiDyaXAN.';
 
 INSERT INTO users (username, email, password, role, member_id, is_active) VALUES
-('admin', 'admin@library.com', @pwd, 'admin', NULL, 1),
-('librarian', 'librarian@library.com', @pwd, 'librarian', NULL, 1),
-('john_member', 'john.smith@email.com', @pwd, 'member', 1, 1),
-('sarah_member', 'sarah.j@email.com', @pwd, 'member', 2, 1);
+('admin', 'admin@library.com', @pwd_admin, 'admin', NULL, 1),
+('librarian', 'librarian@library.com', @pwd_admin, 'librarian', NULL, 1),
+('suhair@gmail.com', 'suhair@gmail.com', @pwd_member, 'member', 1, 1),
+('sarah_member', 'sarah.j@email.com', @pwd_admin, 'member', 2, 1);
 
 -- Sample books
 INSERT INTO books (isbn, title, author, genre, publisher, publication_year, total_copies, available_copies, description) VALUES

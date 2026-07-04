@@ -5,6 +5,7 @@
 
 require_once dirname(__DIR__) . '/core/Controller.php';
 require_once dirname(__DIR__) . '/models/Member.php';
+require_once dirname(__DIR__) . '/models/User.php';
 
 class MemberController extends Controller
 {
@@ -44,7 +45,7 @@ class MemberController extends Controller
     public function create(): void
     {
         Auth::requireRole(['admin', 'librarian']);
-        $this->view('members/create', ['member' => null]);
+        $this->view('members/create', ['member' => null, 'loginUser' => null]);
     }
 
     public function store(): void
@@ -71,6 +72,35 @@ class MemberController extends Controller
         $validator->required($data, ['full_name', 'email'])
                   ->email($data['email']);
 
+        $username = trim((string) $this->input('username', ''));
+        $password = trim((string) $this->input('password', ''));
+        $passwordConfirmation = trim((string) $this->input('password_confirmation', ''));
+
+        if ($username === '') {
+            $username = $data['email'];
+        }
+
+        if ($password === '' || $passwordConfirmation === '') {
+            Flash::error('Password and confirmation are required for new members.');
+            $this->redirect('member/create');
+            return;
+        }
+
+        if ($password !== $passwordConfirmation) {
+            Flash::error('Password confirmation does not match.');
+            $this->redirect('member/create');
+            return;
+        }
+
+        $validator->minLength($password, 6, 'password');
+
+        $userModel = new User();
+        if ($userModel->findByUsernameOrEmail($username)) {
+            Flash::error('That username or email is already in use.');
+            $this->redirect('member/create');
+            return;
+        }
+
         if ($validator->fails()) {
             Flash::error($validator->firstError());
             $this->redirect('member/create');
@@ -78,9 +108,18 @@ class MemberController extends Controller
         }
 
         $memberId = $this->memberModel->create($data);
+        $userId = $userModel->create([
+            'username' => $username,
+            'email' => $data['email'],
+            'password' => $password,
+            'role' => 'member',
+            'member_id' => $memberId,
+            'is_active' => 1,
+        ]);
+
         $member = $this->memberModel->findById($memberId);
 
-        Flash::success('Member registered successfully. Member ID: ' . $member['member_code']);
+        Flash::success('Member registered successfully. Member ID: ' . $member['member_code'] . ' and login created with password: ' . $password . '.');
         $this->redirect('member');
     }
 
@@ -96,7 +135,9 @@ class MemberController extends Controller
         }
 
         $history = $this->memberModel->getBorrowingHistory($id);
-        $this->view('members/edit', ['member' => $member, 'history' => $history]);
+        $userModel = new User();
+        $loginUser = $userModel->findByMemberId($id);
+        $this->view('members/edit', ['member' => $member, 'history' => $history, 'loginUser' => $loginUser]);
     }
 
     public function update(int $id): void
@@ -136,7 +177,76 @@ class MemberController extends Controller
             return;
         }
 
+        $username = trim((string) $this->input('username', ''));
+        if ($username === '') {
+            $username = $data['email'];
+        }
+
+        $password = trim((string) $this->input('password', ''));
+        $passwordConfirmation = trim((string) $this->input('password_confirmation', ''));
+
+        $userModel = new User();
+        $user = $userModel->findByMemberId($id);
+
+        if ($user) {
+            $otherUser = $userModel->findByUsernameOrEmail($username);
+            if ($otherUser && (int) $otherUser['id'] !== (int) $user['id']) {
+                Flash::error('That username is already in use.');
+                $this->redirect('member/edit/' . $id);
+                return;
+            }
+        } elseif ($username !== '') {
+            $otherUser = $userModel->findByUsernameOrEmail($username);
+            if ($otherUser) {
+                Flash::error('That username is already in use.');
+                $this->redirect('member/edit/' . $id);
+                return;
+            }
+        }
+
+        if ($password !== '') {
+            if ($password !== $passwordConfirmation) {
+                Flash::error('Password confirmation does not match.');
+                $this->redirect('member/edit/' . $id);
+                return;
+            }
+
+            $validator->minLength($password, 6, 'password');
+            if ($validator->fails()) {
+                Flash::error($validator->firstError());
+                $this->redirect('member/edit/' . $id);
+                return;
+            }
+        } elseif ($passwordConfirmation !== '' && $password !== $passwordConfirmation) {
+            Flash::error('Password confirmation does not match.');
+            $this->redirect('member/edit/' . $id);
+            return;
+        }
+
         $this->memberModel->update($id, $data);
+
+        if ($user) {
+            if ($username !== '') {
+                $userModel->updateUsername((int) $user['id'], $username);
+            }
+            if ($password !== '') {
+                $userModel->updatePassword((int) $user['id'], $password);
+            }
+            $userModel->updateEmail((int) $user['id'], $data['email']);
+        } elseif ($password !== '') {
+            $userModel->create([
+                'username' => $username,
+                'email' => $data['email'],
+                'password' => $password,
+                'role' => 'member',
+                'member_id' => $id,
+                'is_active' => 1,
+            ]);
+        } elseif (!$user && $username !== '') {
+            Flash::error('Password is required to create a member login.');
+            $this->redirect('member/edit/' . $id);
+            return;
+        }
         Flash::success('Member updated successfully.');
         $this->redirect('member/edit/' . $id);
     }

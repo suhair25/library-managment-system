@@ -46,6 +46,29 @@ $isEdit = !empty($member['id']);
             </div>
             <?php endif; ?>
 
+            <div class="col-12 mb-4">
+                <div class="card border-secondary bg-light">
+                    <div class="card-body p-3">
+                        <h5 class="card-title mb-2">Login Credentials</h5>
+                        <p class="card-text text-muted small mb-3">Set or update this member's login username and password here.</p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" name="username" class="form-control" value="<?= htmlspecialchars(($loginUser['username'] ?? $member['email'] ?? '') ) ?>" placeholder="Use email or custom username">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Password <?php if (!$isEdit): ?><span class="text-danger">*</span><?php else: ?><small class="text-muted">(optional)</small><?php endif; ?></label>
+                                <input type="password" name="password" class="form-control" placeholder="<?= $isEdit ? 'Leave blank to keep existing password' : 'Set a new password for this member' ?>">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Confirm Password <?= $isEdit ? '' : '<span class="text-danger">*</span>' ?></label>
+                                <input type="password" name="password_confirmation" class="form-control" placeholder="<?= $isEdit ? 'Leave blank to keep existing password' : 'Confirm the member password' ?>">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label">Full Name *</label>

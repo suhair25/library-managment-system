@@ -35,21 +35,23 @@ class Member extends Model
      */
     public function getAll(string $search = '', string $status = '', int $limit = 10, int $offset = 0): array
     {
-        $sql = 'SELECT * FROM members WHERE 1=1';
+        $sql = 'SELECT m.*, u.username FROM members m
+                LEFT JOIN users u ON u.member_id = m.id
+                WHERE 1=1';
         $params = [];
 
         if ($search !== '') {
-            $sql .= ' AND (full_name LIKE ? OR member_code LIKE ? OR email LIKE ?)';
+            $sql .= ' AND (m.full_name LIKE ? OR m.member_code LIKE ? OR m.email LIKE ?)';
             $term = '%' . $search . '%';
             $params = array_merge($params, [$term, $term, $term]);
         }
 
         if ($status !== '') {
-            $sql .= ' AND status = ?';
+            $sql .= ' AND m.status = ?';
             $params[] = $status;
         }
 
-        $sql .= ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+        $sql .= ' ORDER BY m.created_at DESC LIMIT ? OFFSET ?';
         $params[] = $limit;
         $params[] = $offset;
 
